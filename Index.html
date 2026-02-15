@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>POS V85 Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        /* --- ESTILOS VISUALES --- */
+        :root {
+            --bg: #F3F4F6; --card: #FFFFFF; --text: #1F2937; --input-bg: #FFFFFF; --border: #E5E7EB;
+            --primary: #2563EB; --btn-green: #10B981; --btn-red: #EF4444; --btn-info: #06B6D4; --btn-dark: #1F2937; --btn-orange: #F59E0B;
+        }
+        /* TEMAS */
+        body[data-color="blue"] { --primary: #2563EB; }
+        body[data-color="purple"] { --primary: #7C3AED; }
+        body[data-color="orange"] { --primary: #F59E0B; }
+        body[data-color="pink"] { --primary: #DB2777; }
+        body[data-color="green"] { --primary: #059669; }
+        body[data-color="black"] { --primary: #111827; }
+
+        body.dark { --bg: #111827; --card: #1F2937; --text: #F9FAFB; --input-bg: #374151; --border: #4B5563; }
+        body.dark[data-color="blue"] { --primary: #3B82F6; }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; transition: 0.3s; }
+
+        /* HEADER & NAV */
+        header { background: var(--primary); color: white; height: 65px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); flex-shrink: 0; z-index: 20; }
+        .header-brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.1rem; overflow: hidden; white-space: nowrap; max-width: 60%; }
+        .header-brand img { height: 42px; width: 42px; object-fit: cover; border-radius: 50%; border: 2px solid white; background: white; flex-shrink: 0; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .btn-icon { background: rgba(255,255,255,0.2); border: none; color: white; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .btn-switch-user { background: rgba(255,255,255,0.2); border: none; color: white; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 0.8rem; display: flex; align-items: center; gap: 5px; }
+
+        nav { background: var(--card); height: 55px; display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0; }
+        nav button { flex: 1; min-width: 75px; border: none; background: transparent; font-weight: 600; color: var(--text); border-bottom: 3px solid transparent; cursor: pointer; opacity: 0.6; transition: 0.2s; font-size: 0.85rem; }
+        nav button.active { color: var(--primary); border-bottom-color: var(--primary); opacity: 1; background: rgba(0,0,0,0.03); }
+
+        /* MAIN & CARDS */
+        main { flex: 1; overflow-y: auto; padding: 15px; }
+        .view { display: none; animation: fadeIn 0.2s; } .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .card { background: var(--card); border-radius: 12px; padding: 15px; margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+
+        /* INPUTS & BTNS */
+        input, select { width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; background: var(--input-bg); color: var(--text); outline: none; }
+        input:focus { border-color: var(--primary); }
+        fieldset[disabled] { opacity: 0.6; pointer-events: none; border: none; padding: 0; margin: 0; }
+        
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-size: 1rem; font-weight: 700; color: white; cursor: pointer; margin-top: 5px; transition: 0.1s; }
+        .btn:active { transform: scale(0.98); }
+        .bg-primary { background: var(--primary) !important; } .bg-success { background: var(--btn-green) !important; } 
+        .bg-danger { background: var(--btn-red) !important; } .bg-accent { background: var(--btn-orange) !important; color: #111 !important; } 
+        .bg-dark { background: var(--btn-dark) !important; } .bg-info { background: var(--btn-info) !important; }
+        .btn-sm { width: auto; padding: 6px 12px; font-size: 0.8rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 6px; margin-right: 4px; cursor: pointer; border: none; color: white; }
+
+        /* UTILIDADES */
+        .photo-gallery { display: flex; gap: 5px; overflow-x: auto; padding: 5px 0; }
+        .photo-thumb { position: relative; width: 60px; height: 60px; flex-shrink: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-del { position: absolute; top: 0; right: 0; background: rgba(239, 68, 68, 0.9); color: white; width: 20px; height: 20px; font-size: 12px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; border-bottom-left-radius: 5px; }
+        
+        .color-grid { display: flex; gap: 10px; justify-content: center; margin-bottom: 15px; }
+        .color-btn { width: 40px; height: 40px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; transition: transform 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        
+        .qty-control { display: flex; align-items: center; gap: 3px; }
+        .qty-btn { width: 30px; height: 35px; border: none; background: var(--primary); color: white; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .qty-input { width: 50px; text-align: center; border: 1px solid var(--border); border-radius: 5px; padding: 5px; font-weight: bold; margin: 0; background: var(--input-bg); color: var(--text); }
+
+        /* CHECKLIST ESTILO */
+        .chk-item { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); }
+        .chk-item input[type="checkbox"] { width: 22px; height: 22px; margin-right: 15px; margin-bottom: 0; }
+        .chk-info { flex: 1; }
+
+        /* MODALES */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(3px); }
+        .modal-box { background: var(--card); width: 95%; max-width: 450px; padding: 25px; border-radius: 16px; color: var(--text); border: 1px solid var(--border); text-align: center; max-height: 90vh; overflow-y: auto; }
+        
+        /* LOGIN */
+        #login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--primary); z-index: 5000; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: background 0.3s; }
+        .login-card { background: var(--card); color: var(--text); padding: 40px; border-radius: 20px; width: 85%; max-width: 380px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        .pass-wrapper { position: relative; width: 100%; }
+        .pass-toggle { position: absolute; right: 12px; top: 12px; cursor: pointer; font-size: 1.2rem; opacity: 0.6; color: var(--text); }
+
+        /* EXTRA */
+        .perm-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+        .switch { position: relative; display: inline-block; width: 40px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--btn-green); }
+        input:checked + .slider:before { transform: translateX(16px); }
+        
+        /* ESTILOS DE TICKET TÉRMICO MEJORADO */
+        @media print {
+            #login-screen, header, nav, .no-print, .modal-overlay { display: none !important; }
+            body { background: white; color: black; margin: 0; }
+            .view { display: none; }
+            #print-ticket { display: block !important; width: 100%; font-family: 'Share Tech Mono', monospace; font-size: 12px; }
+            .tk-head { text-align: center; margin-bottom: 10px; }
+            .tk-head img { max-width: 80px; filter: grayscale(100%); }
+            .tk-divider { border-top: 1px dashed black; margin: 5px 0; }
+            .tk-table { width: 100%; border-collapse: collapse; }
+            .tk-table th { text-align: left; border-bottom: 1px solid black; }
+            .tk-table td { padding: 3px 0; vertical-align: top; }
+            .tk-right { text-align: right; }
+            .tk-total { text-align: right; font-weight: bold; font-size: 14px; margin-top: 5px; }
+            .tk-foot { text-align: center; margin-top: 15px; font-size: 10px; }
+        }
+    </style>
+</head>
+<body class="theme-blue" data-color="blue">
+
+    <div id="login-screen">
+        <div class="login-card">
+            <h2 style="margin-top:0; color:var(--primary); font-weight:900;" id="login-title">POS SYSTEM</h2>
+            <p style="opacity:0.7; margin-bottom:20px;">Acceso Seguro</p>
+            <input type="text" id="log-u" placeholder="Usuario" style="text-align:center;">
+            <div class="pass-wrapper"><input type="password" id="log-p" placeholder="Contraseña" style="text-align:center;"><span class="pass-toggle" onclick="UI.togglePass('log-p')">👁️</span></div>
+            <button class="btn bg-primary" onclick="Auth.login('main')">ENTRAR</button>
+            <div style="margin-top:20px; font-size:0.8rem; opacity:0.6; cursor:pointer;" onclick="System.hardReset()">Restaurar de Fábrica</div>
+        </div>
+    </div>
+
+    <div id="modal-auth" class="modal-overlay"><div class="modal-box" style="border: 2px solid var(--btn-red);"><h3 style="color:var(--btn-red)">🔒 Autorización</h3><p id="auth-msg">Requiere Admin.</p><div class="pass-wrapper"><input type="password" id="auth-pass" placeholder="Contraseña" style="text-align:center;"><span class="pass-toggle" onclick="UI.togglePass('auth-pass')">👁️</span></div><div style="display:flex; gap:10px; margin-top:10px;"><button class="btn bg-primary" onclick="AdminTools.verify()">Autorizar</button><button class="btn bg-danger" onclick="UI.closeModal('modal-auth')">Cancelar</button></div></div></div>
+    
+    <div id="modal-pay" class="modal-overlay"><div class="modal-box"><h3>Cobrar</h3><div style="font-size:2.5rem;font-weight:900;color:var(--primary);margin:10px 0;">$<span id="pay-tot">0.00</span></div><input type="number" id="pay-in" style="font-size:2rem;text-align:center;font-weight:bold;color:var(--btn-green);border-color:var(--btn-green);" placeholder="0.00" oninput="Venta.calcChange()"><div style="background:rgba(0,0,0,0.05);padding:10px;border-radius:10px;margin:10px 0;"><span style="font-weight:bold;font-size:1.2rem;">CAMBIO: <span id="pay-change" style="color:var(--btn-green)">$0.00</span></span></div><div style="display:flex; gap:10px;"><button class="btn bg-danger" onclick="UI.closeModal('modal-pay')">Volver</button><button class="btn bg-success" onclick="Venta.finalize()">✅ Imprimir</button></div></div></div>
+    <div id="modal-disc" class="modal-overlay"><div class="modal-box"><h3>🏷️ Descuento</h3><div style="display:flex;gap:10px;margin-bottom:15px;"><button id="btn-pct" class="btn btn-select selected" onclick="Venta.setDiscType('pct')">%</button><button id="btn-fix" class="btn btn-select" onclick="Venta.setDiscType('fix')">$</button></div><input type="number" id="disc-val" placeholder="Valor" style="text-align:center;font-size:2rem;font-weight:bold;"><button class="btn bg-success" onclick="Venta.applyDisc()">Aplicar</button><button class="btn bg-danger" style="margin-top:10px;" onclick="UI.closeModal('modal-disc')">Cancelar</button></div></div>
+    
+    <div id="modal-edit-sale" class="modal-overlay"><div class="modal-box"><h3>✏️ Editar Venta #<span id="edit-id"></span></h3><div style="background:rgba(0,0,0,0.03);padding:10px;border-radius:10px;margin-bottom:10px;"><input type="text" id="edit-search" placeholder="🔍 Agregar producto..." onkeyup="Stats.searchForEdit(this.value)"><div id="edit-results" style="display:none;border:1px solid var(--border);background:var(--card);max-height:100px;overflow-y:auto;"></div></div><table style="width:100%;text-align:left;margin-bottom:10px;"><thead><tr><th>Cnt</th><th>Prod</th><th>$$</th><th></th></tr></thead><tbody id="edit-list"></tbody></table><div style="font-size:1.2rem;font-weight:bold;margin:10px 0;">Total: <span id="edit-total">$0.00</span></div><button class="btn bg-success" onclick="Stats.saveEdit()">💾 Guardar</button><button class="btn bg-danger" onclick="UI.closeModal('modal-edit-sale')" style="margin-top:10px;">Cancelar</button></div></div>
+    
+    <div id="modal-hold-sel" class="modal-overlay"><div class="modal-box"><h3>📂 Ventas en Espera</h3><div id="hold-list-container" style="max-height:300px;overflow-y:auto;margin:15px 0;"></div><div style="display:flex;gap:10px;"><button class="btn bg-success" onclick="Venta.processHold('restore')">Restaurar Marcados</button><button class="btn bg-danger" onclick="Venta.processHold('delete')">Borrar Marcados</button></div><button class="btn bg-dark" style="margin-top:10px;width:100%" onclick="UI.closeModal('modal-hold-sel')">Cerrar</button></div></div>
+    
+    <div id="modal-switch" class="modal-overlay"><div class="modal-box"><h3>⇄ Usuario</h3><input type="text" id="sw-u" placeholder="Usuario"><div class="pass-wrapper"><input type="password" id="sw-p" placeholder="Contraseña"><span class="pass-toggle" onclick="UI.togglePass('sw-p')">👁️</span></div><div style="display:flex;gap:10px;margin-top:10px;"><button class="btn bg-danger" onclick="UI.closeModal('modal-switch')">Cancelar</button><button class="btn bg-primary" onclick="Auth.login('switch')">Cambiar</button></div></div></div>
+
+    <header class="no-print">
+        <div class="header-brand" id="header-brand-display">POS SYSTEM</div>
+        <div class="header-actions">
+            <button class="btn-icon" onclick="UI.toggleDark()" title="Modo Oscuro/Claro">🌓</button>
+            <button class="btn-switch-user" onclick="UI.openSwitchUser()">
+                <span id="user-display">Invitado</span> <span>⇄</span>
+            </button>
+        </div>
+    </header>
+
+    <nav class="no-print">
+        <button onclick="UI.nav('vender')" class="active" id="btn-vender">VENDER</button>
+        <button onclick="UI.nav('stats')" id="btn-stats">STATS</button>
+        <button onclick="UI.nav('taller')" id="btn-taller">TALLER</button>
+        <button onclick="UI.nav('inv')" id="btn-inv">INV</button>
+        <button onclick="UI.nav('cfg')" id="btn-cfg">AJUSTES</button>
+    </nav>
+
+    <main>
+        <div id="view-vender" class="view active">
+            <div id="print-ticket" style="display:none;">
+                <div class="tk-head">
+                    <img id="tk-v-logo" style="display:none; max-width:80px; margin:0 auto;">
+                    <b id="tk-v-nom" style="font-size:16px;">NOMBRE NEGOCIO</b><br>
+                    <span id="tk-v-info">RNC / TEL</span>
+                </div>
+                <div class="tk-divider"></div>
+                <div>Fecha: <span id="tk-v-date"></span> <span id="tk-v-time"></span></div>
+                <div>Ticket: #<span id="tk-v-id"></span></div>
+                <div>Cajero: <span id="tk-v-user"></span></div>
+                <div>Cliente: <span id="tk-v-cl"></span></div>
+                <div class="tk-divider"></div>
+                <table class="tk-table"><thead><tr><th>Cnt</th><th>Prod</th><th class="tk-right">$$</th></tr></thead><tbody id="tk-v-body"></tbody></table>
+                <div class="tk-divider"></div>
+                <div class="tk-total">TOTAL: $<span id="tk-v-total">0.00</span></div>
+                <div class="tk-right">Efectivo: $<span id="tk-v-paid"></span></div>
+                <div class="tk-right">Cambio: $<span id="tk-v-change"></span></div>
+                <div class="tk-foot">¡GRACIAS POR SU COMPRA!</div>
+            </div>
+
+            <div class="card no-print">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <div style="display:flex; gap:10px;"><button class="btn-sm bg-primary" onclick="Venta.hold()">⏸️ Espera</button><button class="btn-sm bg-accent" onclick="Venta.showHold()">📂 <span id="hold-cnt">0</span></button></div>
+                    <label style="display:flex; align-items:center; gap:5px; font-size:0.9rem; cursor:pointer; font-weight:bold;"><input type="checkbox" id="scan-mode" style="width:20px; height:20px; margin:0;"> Escáner ⚡</label>
+                </div>
+                <input type="text" id="v-client" placeholder="👤 Cliente (Opcional)">
+                <input type="text" id="v-search" placeholder="🔍 Buscar producto..." onkeyup="Venta.search(this.value)">
+                <div id="v-res" style="display:none; background:var(--card); border:1px solid var(--border); max-height:200px; overflow-y:auto; position:absolute; width:90%; z-index:100; left:5%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);"></div>
+            </div>
+
+            <div class="card no-print">
+                <table style="width:100%; border-collapse:collapse;"><thead><tr><th style="width:35%;">Cant</th><th style="text-align:left;">Prod</th><th style="text-align:right;">$$</th><th></th></tr></thead><tbody id="cart-list"></tbody></table>
+                <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:15px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span style="color:var(--btn-red);">Desc: -<span id="lbl-disc">0.00</span></span><span style="font-size:2rem; font-weight:900; color:var(--primary);">$<span id="lbl-total">0.00</span></span></div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;"><button class="btn bg-accent" onclick="AdminTools.check('discount')">🏷️ Descuento</button><button class="btn bg-success" onclick="Venta.openPay()">💵 COBRAR</button></div>
+                    <button class="btn bg-danger" onclick="Venta.clear()" style="margin-top:15px;">Limpiar</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-stats" class="view">
+            <div class="card">
+                <h3>📊 Rendimiento</h3>
+                <div style="background:rgba(0,0,0,0.03); padding:10px; border-radius:10px; margin-bottom:15px;">
+                    <label style="font-weight:bold; font-size:0.9rem;">👮 Filtrar por Cajero:</label>
+                    <select id="audit-user" onchange="Stats.render(this.value)" style="width:100%; margin-top:5px;"></select>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px; text-align:center;">
+                    <div style="background:rgba(0,0,0,0.05); padding:15px; border-radius:12px;"><small>Ventas Filtradas</small><br><b style="font-size:1.6rem; color:var(--primary)" id="st-day">$0</b></div>
+                    <div style="background:rgba(0,0,0,0.05); padding:15px; border-radius:12px;"><small>Total Histórico</small><br><b style="font-size:1.6rem; color:var(--btn-green)" id="st-all">$0</b></div>
+                </div>
+                <div style="display:flex; gap:10px; margin-top:15px;">
+                    <button class="btn bg-info" onclick="Stats.printReport()">🖨️ Reporte</button>
+                    <button class="btn bg-danger" onclick="AdminTools.check('clearHist')">🗑️ Borrar Historial</button>
+                </div>
+            </div>
+            <div class="card"><h3>🔎 Buscador</h3><input type="text" id="stats-search" placeholder="ID, Cliente, Producto..." onkeyup="Stats.render()"><div id="history-list"></div></div>
+        </div>
+
+        <div id="view-taller" class="view">
+            <div id="print-taller" style="display:none; font-family:'Share Tech Mono', monospace; width:100%;">
+                <div class="tk-head"><h3 id="tk-t-nom"></h3><b>ORDEN DE TALLER #<span id="tk-t-id"></span></b></div><br>
+                Cl: <span id="tk-t-cl"></span><br>Eq: <span id="tk-t-eq"></span><br>Fa: <span id="tk-t-fa"></span><br>Pr: <span id="tk-t-pr"></span>
+            </div>
+            <div class="card no-print">
+                <h3 id="t-title">Ingreso Taller</h3>
+                <input type="text" id="t-client" placeholder="Cliente"><input type="text" id="t-mod" placeholder="Modelo"><input type="text" id="t-fall" placeholder="Falla"><input type="number" id="t-pre" placeholder="Precio Est.">
+                <div style="margin:15px 0;">
+                    <button class="btn-sm bg-accent" onclick="document.getElementById('t-foto').click()">📷 Agregar Fotos</button>
+                    <input type="file" id="t-foto" hidden multiple accept="image/*" onchange="Taller.addPhoto(this)">
+                    <div id="t-photo-container" class="photo-gallery"></div>
+                </div>
+                <div style="display:flex; gap:10px;"><button id="btn-t-save" class="btn bg-primary" onclick="Taller.save()">Guardar Orden</button><button id="btn-t-cancel" class="btn bg-dark" onclick="Taller.cancel()" style="display:none;">Cancelar</button></div>
+            </div>
+            <div id="rep-list"></div>
+        </div>
+
+        <div id="view-inv" class="view">
+            <div class="card" id="inv-creation-panel">
+                <h3>📦 Producto</h3>
+                <div style="display:grid; grid-template-columns: 2fr 1fr 1fr; gap:10px;"><input type="text" id="i-nom" placeholder="Nombre"><input type="number" id="i-pre" placeholder="$$"><input type="number" id="i-stk" placeholder="#stk"></div>
+                <div style="display:flex; gap:10px;"><button id="btn-inv-save" class="btn bg-primary" onclick="Inv.save()">Agregar</button><button id="btn-inv-cancel" class="btn bg-dark" onclick="Inv.cancel()" style="display:none;">Cancelar</button></div>
+            </div>
+            <div id="inv-list" class="card"></div>
+        </div>
+
+        <div id="view-cfg" class="view">
+            <div class="card">
+                <h3>🎨 Personalizar Tema</h3>
+                <div class="color-grid">
+                    <div class="color-btn" style="background:#2563EB;" onclick="UI.setColor('blue')"></div>
+                    <div class="color-btn" style="background:#7C3AED;" onclick="UI.setColor('purple')"></div>
+                    <div class="color-btn" style="background:#F59E0B;" onclick="UI.setColor('orange')"></div>
+                    <div class="color-btn" style="background:#DB2777;" onclick="UI.setColor('pink')"></div>
+                    <div class="color-btn" style="background:#059669;" onclick="UI.setColor('green')"></div>
+                    <div class="color-btn" style="background:#111827;" onclick="UI.setColor('black')"></div>
+                </div>
+            </div>
+
+            <div id="panel-company" class="card" style="display:none;">
+                <h3>🏢 Empresa</h3>
+                <fieldset id="field-company" disabled>
+                    <div style="text-align:center; margin:15px 0;">
+                        <img id="cfg-logo-prev" style="width:70px; height:70px; object-fit:cover; display:none; margin:0 auto 10px auto; border-radius:50%; border:2px solid var(--border);">
+                        <div style="display:flex; gap:10px; justify-content:center;"><button class="btn-sm bg-primary" onclick="document.getElementById('f-logo').click()">Subir</button><button class="btn-sm bg-danger" onclick="Cfg.delLogo()">Borrar</button></div><input type="file" id="f-logo" hidden accept="image/*" onchange="Cfg.logo(this)">
+                    </div>
+                    <input type="text" id="c-nom" placeholder="Nombre Empresa"><input type="text" id="c-rnc" placeholder="RNC"><input type="text" id="c-tel" placeholder="Teléfono">
+                    <hr>
+                    <label style="font-weight:bold; font-size:0.9rem;">PIN Maestro (Restauración):</label>
+                    <input type="number" id="c-pin" placeholder="0000">
+                    <button class="btn bg-primary" onclick="Cfg.save()">Guardar Datos</button>
+                </fieldset>
+                <button id="btn-unlock-co" class="btn bg-danger" style="margin-top:10px; width:100%;" onclick="AdminTools.check('company')">🔓 Habilitar Edición</button>
+            </div>
+
+            <div id="panel-users" class="card" style="display:none;">
+                <h3 id="u-form-title" style="color:var(--btn-orange)">Gestión Usuarios</h3><input type="text" id="u-new" placeholder="Usuario"><div class="pass-wrapper"><input type="password" id="p-new" placeholder="Contraseña"><span class="pass-toggle" onclick="UI.togglePass('p-new')">👁️</span></div>
+                <div style="margin:10px 0; padding:10px; background:rgba(0,0,0,0.03); border-radius:10px;">
+                    <div class="perm-row"><span>🛒 Ventas</span><label class="switch"><input type="checkbox" id="perm-vender" checked><span class="slider"></span></label></div>
+                    <div class="perm-row"><span>🔧 Taller</span><label class="switch"><input type="checkbox" id="perm-taller" checked><span class="slider"></span></label></div>
+                    <div class="perm-row"><span>📦 Inv (Gestión)</span><label class="switch"><input type="checkbox" id="perm-inv" checked><span class="slider"></span></label></div>
+                    <div class="perm-row"><span>👀 Ver Stock</span><label class="switch"><input type="checkbox" id="perm-see-stock"><span class="slider"></span></label></div>
+                    <div class="perm-row"><span>📊 Stats</span><label class="switch"><input type="checkbox" id="perm-stats"><span class="slider"></span></label></div>
+                </div>
+                <select id="r-new"><option value="cajero">Cajero</option><option value="admin">Admin</option></select>
+                <div style="display:flex; gap:10px;"><button id="btn-save-u" class="btn bg-accent" onclick="Auth.saveUser()">Crear/Actualizar</button><button id="btn-cancel-u" class="btn bg-dark" onclick="Auth.cancelEdit()" style="display:none;">Cancelar</button></div><div id="u-list" style="margin-top:15px;"></div><button class="btn bg-danger" style="margin-top:15px;" onclick="AdminTools.lockPanel()">🔒 Bloquear</button>
+            </div>
+            
+            <div class="card" style="border-left:6px solid var(--btn-green);">
+                <h3>Gestión de Datos</h3>
+                <button class="btn bg-success" onclick="Cfg.backupPro()">💾 Descargar Copia</button>
+                <div id="restore-area" style="display:none; margin-top:15px;">
+                    <hr style="border:0;border-top:1px solid #ddd;margin:15px 0">
+                    <p style="font-size:0.9rem">Restaurar Copia:</p>
+                    <input type="file" id="bk-file" style="margin-bottom:5px;">
+                    <button class="btn bg-primary" onclick="Cfg.restore()">Restaurar</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const DB_KEY = 'pos_v85_pro';
+        let db = { inv:[], rep:[], hold:[], sales:[], users:[{u:'admin',p:'admin',r:'admin', perms:{vender:true,taller:true,inv:true,stats:true,see_stock:true}}], cfg:{nom:'POS SYSTEM',rnc:'',tel:'',logo:'',color:'blue',darkMode:false, masterPin:'0000'} };
+        let cart=[]; let user=null; let disc={type:'pct',val:0}; let totalNum=0; let pendingAction=null; let pendingData=null;
+        let editIdx=null; let adminUnlocked=false; let editSaleIdx=null; let editCart=[]; let tempPhotos=[]; 
+        let editInvIdx=null; let editTallerIdx=null; let pendingHoldAction = null; // Variable para seguridad en espera
+
+        const System = {
+            init: () => {
+                try {
+                    let s=localStorage.getItem(DB_KEY); if(s) db=JSON.parse(s);
+                    if(!db.cfg.masterPin) db.cfg.masterPin = '0000';
+                    UI.applyTheme(); UI.updateHeader();
+                    db.sales.forEach(s => { if(!s.items) s.items = []; if(!s.id) s.id = Math.floor(Math.random()*900000)+100000; });
+                    db.inv.forEach(p => { if(p.q===undefined) p.q=100; });
+                    let admin = db.users.find(u => u.r === 'admin'); if(admin) admin.perms = {vender:true,taller:true,inv:true,stats:true,see_stock:true};
+                    Inv.render(); Taller.render(); Cfg.render(); Venta.updHoldCount();
+                } catch(e) { console.log(e); }
+            },
+            save: () => { localStorage.setItem(DB_KEY, JSON.stringify(db)); UI.updateHeader(); },
+            fmt: (n) => n.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,'),
+            hardReset: () => { 
+                let p = prompt("🔐 Ingrese PIN Maestro:");
+                if(p === db.cfg.masterPin) {
+                    if(confirm("¿BORRAR TODO?")) { localStorage.removeItem(DB_KEY); location.reload(); }
+                } else if(p !== null) { alert("PIN Incorrecto"); }
+            }
+        };
+
+        const UI = {
+            nav: (id) => {
+                if(user.r!=='admin' && user.perms) {
+                    if(id === 'inv') { if(!user.perms.inv && !user.perms.see_stock) return; } 
+                    else if(user.perms[id] === false) return;
+                }
+                document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+                document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+                document.getElementById('view-'+id).classList.add('active');
+                document.getElementById('btn-'+id).classList.add('active');
+                if(id==='stats') Stats.render();
+                if(id==='inv') Inv.render(); 
+                if(id==='cfg') {
+                    if(user.r==='admin' || adminUnlocked) { 
+                        document.getElementById('panel-company').style.display='block'; document.getElementById('panel-users').style.display='block'; document.getElementById('restore-area').style.display='block';
+                        document.getElementById('field-company').disabled = false; document.getElementById('btn-unlock-co').style.display = 'none'; Auth.list();
+                    } else { 
+                        document.getElementById('panel-company').style.display='none'; document.getElementById('panel-users').style.display='none'; document.getElementById('restore-area').style.display='none';
+                    }
+                }
+            },
+            updateNavVisibility: () => {
+                ['vender', 'stats', 'taller', 'inv'].forEach(id => {
+                    let btn = document.getElementById('btn-'+id);
+                    if(user.r === 'admin') btn.style.display = 'inline-block';
+                    else if (user.perms) {
+                        if(id === 'inv') btn.style.display = (user.perms.inv || user.perms.see_stock) ? 'inline-block' : 'none';
+                        else btn.style.display = (user.perms[id] !== false) ? 'inline-block' : 'none';
+                    } else btn.style.display = 'none';
+                });
+            },
+            updateHeader: () => {
+                let html = (db.cfg.logo) ? `<img src="${db.cfg.logo}">` : ''; html += `<span>${db.cfg.nom || 'POS SYSTEM'}</span>`;
+                document.getElementById('header-brand-display').innerHTML = html; 
+                document.getElementById('login-title').innerText = db.cfg.nom || 'POS SYSTEM';
+            },
+            setColor: (c) => { db.cfg.color = c; System.save(); UI.applyTheme(); },
+            toggleDark: () => { db.cfg.darkMode = !db.cfg.darkMode; System.save(); UI.applyTheme(); },
+            applyTheme: () => { document.body.className = db.cfg.darkMode ? 'dark' : ''; document.body.setAttribute('data-color', db.cfg.color); },
+            closeModal: (id) => document.getElementById(id).style.display='none',
+            togglePass: (id) => { let el=document.getElementById(id); el.type=el.type==='password'?'text':'password'; },
+            openSwitchUser: () => { document.getElementById('modal-switch').style.display='flex'; document.getElementById('sw-u').value=''; document.getElementById('sw-p').value=''; document.getElementById('sw-u').focus(); }
+        };
+
+        const Auth = {
+            login: (mode = 'main') => {
+                let u=document.getElementById(mode==='main'?'log-u':'sw-u').value.trim(), p=document.getElementById(mode==='main'?'log-p':'sw-p').value;
+                let f=db.users.find(x=>x.u===u && x.p===p);
+                if(f) { 
+                    user=f; adminUnlocked=(f.r==='admin');
+                    if(mode==='main') document.getElementById('login-screen').style.display='none'; else UI.closeModal('modal-switch');
+                    document.getElementById('user-display').innerText=`${u} (${f.r})`;
+                    UI.updateNavVisibility(); UI.nav('vender');
+                } else alert("Credenciales inválidas");
+            },
+            saveUser: () => {
+                let u=document.getElementById('u-new').value.trim(), p=document.getElementById('p-new').value, r=document.getElementById('r-new').value;
+                if(!u || !p) return alert("Faltan datos");
+                let perms = { vender:document.getElementById('perm-vender').checked, taller:document.getElementById('perm-taller').checked, inv:document.getElementById('perm-inv').checked, see_stock:document.getElementById('perm-see-stock').checked, stats:document.getElementById('perm-stats').checked };
+                if(editIdx===null) db.users.push({u,p,r,perms}); else { db.users[editIdx]={u,p,r,perms}; Auth.cancelEdit(); }
+                System.save(); Auth.list(); document.getElementById('u-new').value=''; document.getElementById('p-new').value=''; alert("Guardado");
+            },
+            editUser: (i) => {
+                let x=db.users[i]; editIdx=i;
+                document.getElementById('u-new').value=x.u; document.getElementById('p-new').value=x.p; document.getElementById('r-new').value=x.r;
+                document.getElementById('perm-vender').checked=x.perms.vender; document.getElementById('perm-taller').checked=x.perms.taller;
+                document.getElementById('perm-inv').checked=x.perms.inv; document.getElementById('perm-see-stock').checked = x.perms.see_stock || false;
+                document.getElementById('perm-stats').checked=x.perms.stats;
+                document.getElementById('btn-save-u').innerText="Actualizar"; document.getElementById('btn-save-u').className="btn bg-success";
+                document.getElementById('btn-cancel-u').style.display='inline-block'; document.getElementById('u-form-title').innerText="Editar: "+x.u;
+            },
+            cancelEdit: () => { editIdx=null; document.getElementById('u-new').value=''; document.getElementById('p-new').value=''; document.getElementById('btn-save-u').innerText="Crear"; document.getElementById('btn-save-u').className="btn bg-accent"; document.getElementById('btn-cancel-u').style.display='none'; document.getElementById('u-form-title').innerText="Gestión Usuarios"; },
+            list: () => { let d=document.getElementById('u-list'); d.innerHTML=''; db.users.forEach((x,i)=>{ d.innerHTML+=`<div style="padding:10px; border-bottom:1px solid #eee; display:flex; justify-content:space-between;"><b>${x.u}</b> <button class="btn-sm bg-info" onclick="Auth.editUser(${i})">✎</button></div>`; }); }
+        };
+
+        const AdminTools = {
+            check: (action, data = null) => { if(user.r==='admin' || adminUnlocked) { AdminTools.exec(action, data); } else { pendingAction = action; pendingData = data; document.getElementById('auth-pass').value=''; document.getElementById('modal-auth').style.display='flex'; document.getElementById('auth-pass').focus(); } },
+            verify: () => { let p = document.getElementById('auth-pass').value; if(db.users.find(u=>u.r==='admin' && u.p===p)) { adminUnlocked = true; UI.closeModal('modal-auth'); AdminTools.exec(pendingAction, pendingData); } else alert("Incorrecto"); },
+            exec: (act, data) => {
+                if(act==='company') { document.getElementById('field-company').disabled = false; document.getElementById('btn-unlock-co').style.display = 'none'; }
+                else if(act==='discount') { document.getElementById('modal-disc').style.display='flex'; }
+                else if(act==='clearHist') { if(confirm("¿BORRAR TODO EL HISTORIAL?")) { db.sales=[]; System.save(); Stats.render(); } }
+                else if(act==='taller_edit') { Taller.edit(data); }
+                else if(act==='taller_del') { Taller.del(data); }
+                else if(act==='deleteHold') { Venta.execDeleteHold(); } // Ejecutar borrado seguro de espera
+            },
+            lockPanel: () => { document.getElementById('panel-company').style.display = 'none'; }
+        };
+
+        const Venta = {
+            search: (t) => { let d=document.getElementById('v-res'); d.innerHTML=''; if(!t){d.style.display='none';return;} db.inv.forEach((p,i)=>{ if(p.n.toLowerCase().includes(t.toLowerCase())){ d.innerHTML+=`<div style="padding:12px; border-bottom:1px solid #eee; cursor:pointer;" onclick="Venta.add(${i})"><b>${p.n}</b> <span style="color:var(--primary); font-weight:bold;">$${System.fmt(p.p)}</span> <small>(Stock: ${p.q})</small></div>`; } }); d.style.display='block'; },
+            add: (i) => { if(db.inv[i].q<=0 && !confirm("Stock 0. ¿Seguir?")) return; let ex = cart.find(x=>x.idx===i); if(ex) ex.qty++; else cart.push({...db.inv[i], idx:i, qty:1}); if(document.getElementById('scan-mode').checked) { Venta.render(); document.getElementById('v-search').value=''; document.getElementById('v-search').focus(); document.getElementById('v-res').style.display='none'; } else { Venta.render(); document.getElementById('v-search').value=''; document.getElementById('v-res').style.display='none'; } },
+            
+            // MODIFICACIÓN DE STOCK EN CARRITO
+            chgQty: (i, d) => { 
+                let newQty = cart[i].qty + d;
+                if(newQty >= 1) cart[i].qty = newQty; // Se queda en 1, no borra
+                Venta.render(); 
+            },
+            
+            setQtyDirect: (i, val) => { let n = parseInt(val); if(n && n > 0) cart[i].qty = n; Venta.render(); },
+            render: () => { let d=document.getElementById('cart-list'); d.innerHTML=''; let sub=0; cart.forEach((p,i)=>{ let tot = p.p*p.qty; sub+=tot; d.innerHTML+=`<tr><td><div class="qty-control"><button class="qty-btn" onclick="Venta.chgQty(${i},-1)">-</button><input type="number" class="qty-input" value="${p.qty}" onchange="Venta.setQtyDirect(${i}, this.value)"><button class="qty-btn" onclick="Venta.chgQty(${i},1)">+</button></div></td><td>${p.n}</td><td style="font-weight:bold">$${System.fmt(tot)}</td><td><button onclick="cart.splice(${i},1);Venta.render()" style="color:var(--btn-red);border:none;background:none;font-weight:bold;font-size:1.2rem">&times;</button></td></tr>`; }); let dAmt = disc.type==='pct' ? sub*(disc.val/100) : disc.val; totalNum = sub - dAmt; document.getElementById('lbl-total').innerText=System.fmt(totalNum); document.getElementById('lbl-disc').innerText=System.fmt(dAmt); },
+            clear: () => { cart=[]; disc={type:'pct',val:0}; document.getElementById('v-client').value=''; Venta.render(); },
+            hold: () => { if(!cart.length) return alert("Vacio"); db.hold.push({c:document.getElementById('v-client').value||'Cliente', cart:[...cart], t:document.getElementById('lbl-total').innerText}); System.save(); Venta.clear(); Venta.updHoldCount(); },
+            updHoldCount: () => document.getElementById('hold-cnt').innerText = db.hold.length,
+            
+            // CHECKLIST EN ESPERA
+            showHold: () => { 
+                if(db.hold.length===0) return alert("No hay ventas en espera"); 
+                let list = document.getElementById('hold-list-container'); list.innerHTML=''; 
+                db.hold.forEach((h,i) => { 
+                    list.innerHTML += `<div class="chk-item"><input type="checkbox" class="hold-chk" value="${i}"><div class="chk-info"><b>${h.c}</b><br><small>$${h.t}</small></div></div>`; 
+                }); 
+                document.getElementById('modal-hold-sel').style.display = 'flex'; 
+            },
+            
+            processHold: (action) => {
+                let chks = Array.from(document.querySelectorAll('.hold-chk:checked')).map(c=>parseInt(c.value)).sort((a,b)=>b-a);
+                if(chks.length === 0) return alert("Seleccione al menos una orden");
+
+                if(action === 'restore') {
+                    chks.forEach(i => { cart = [...cart, ...db.hold[i].cart]; db.hold.splice(i,1); });
+                    System.save(); Venta.updHoldCount(); Venta.render(); UI.closeModal('modal-hold-sel');
+                } 
+                else if (action === 'delete') {
+                    // SEGURIDAD AL BORRAR ESPERA
+                    if(user.r !== 'admin') {
+                        AdminTools.check('deleteHold');
+                    } else {
+                        Venta.execDeleteHold();
+                    }
+                }
+            },
+            
+            execDeleteHold: () => {
+                let chks = Array.from(document.querySelectorAll('.hold-chk:checked')).map(c=>parseInt(c.value)).sort((a,b)=>b-a);
+                chks.forEach(i => db.hold.splice(i,1));
+                System.save(); Venta.updHoldCount(); UI.closeModal('modal-hold-sel');
+                alert("Ordenes eliminadas");
+            },
+
+            setDiscType: (t) => { disc.type=t; document.getElementById('btn-pct').className=t==='pct'?'btn btn-select selected':'btn btn-select'; document.getElementById('btn-fix').className=t==='fix'?'btn btn-select selected':'btn btn-select'; },
+            applyDisc: () => { disc.val=parseFloat(document.getElementById('disc-val').value)||0; Venta.render(); UI.closeModal('modal-disc'); },
+            openPay: () => { if(!cart.length) return alert("Vacio"); document.getElementById('pay-tot').innerText='$'+System.fmt(totalNum); document.getElementById('pay-in').value=''; document.getElementById('pay-change').innerText='$0.00'; document.getElementById('modal-pay').style.display='flex'; setTimeout(()=>document.getElementById('pay-in').focus(),100); },
+            calcChange: () => { let p=parseFloat(document.getElementById('pay-in').value)||0; document.getElementById('pay-change').innerText='$'+System.fmt(p-totalNum); },
+            finalize: () => { let p=parseFloat(document.getElementById('pay-in').value)||0; if(p<totalNum) return alert("Falta"); cart.forEach(x=>{ if(db.inv[x.idx]) db.inv[x.idx].q-=x.qty; }); Inv.render(); let sale = { id: Date.now().toString().slice(-6), d: new Date().toISOString(), t: totalNum, u: user.u, cl: document.getElementById('v-client').value || 'Consumidor', items: JSON.parse(JSON.stringify(cart)) }; db.sales.push(sale); System.save(); Venta.printTicket(sale, p, p-totalNum, disc.val); UI.closeModal('modal-pay'); },
+            
+            // TICKET TÉRMICO PRO
+            printTicket: (s, pay, change, discAmt) => { 
+                if(db.cfg.logo) document.getElementById('tk-v-logo').src=db.cfg.logo; document.getElementById('tk-v-logo').style.display = db.cfg.logo ? 'block' : 'none';
+                document.getElementById('tk-v-nom').innerText = db.cfg.nom || "NEGOCIO"; 
+                document.getElementById('tk-v-info').innerText = `${db.cfg.rnc || ''} ${db.cfg.tel || ''}`; 
+                document.getElementById('tk-v-date').innerText = new Date(s.d).toLocaleDateString(); 
+                document.getElementById('tk-v-time').innerText = new Date(s.d).toLocaleTimeString(); 
+                document.getElementById('tk-v-cl').innerText = s.cl; 
+                document.getElementById('tk-v-id').innerText = s.id; 
+                document.getElementById('tk-v-user').innerText = s.u || user.u; // Mostrar cajero
+
+                let b=document.getElementById('tk-v-body'); b.innerHTML=''; let sub=0; 
+                s.items.forEach(x=>{ 
+                    let st=x.p*x.qty; sub+=st; 
+                    b.innerHTML+=`<tr><td>${x.qty}</td><td>${x.n}</td><td class="tk-right">$${System.fmt(st)}</td></tr>`; 
+                }); 
+                
+                document.getElementById('tk-v-total').innerText = System.fmt(s.t); 
+                document.getElementById('tk-v-paid').innerText = System.fmt(pay); 
+                document.getElementById('tk-v-change').innerText = System.fmt(change); 
+                
+                let tk=document.getElementById('print-venta'); tk.style.display='block'; window.print(); 
+                setTimeout(()=>{ tk.style.display='none'; Venta.clear(); },1000); 
+            }
+        };
+
+        const Stats = {
+            render: (filterUser = null) => {
+                let term = document.getElementById('stats-search').value.toLowerCase(); let today=new Date().toISOString().slice(0,10), tDay=0, tAll=0; let list = document.getElementById('history-list'); list.innerHTML='';
+                let targetUser = filterUser || 'todos';
+
+                // Llenar selector de usuarios si es admin
+                if(user.r === 'admin') {
+                    let sel = document.getElementById('audit-user');
+                    if(sel.options.length === 0) {
+                        sel.innerHTML = '<option value="todos">Todos</option>';
+                        db.users.forEach(u => sel.innerHTML += `<option value="${u.u}">${u.u}</option>`);
+                    }
+                    sel.parentElement.style.display = 'block'; // Mostrar filtro
+                } else {
+                    document.getElementById('audit-user').parentElement.style.display = 'none';
+                }
+
+                [...db.sales].reverse().forEach((s, i) => {
+                    // Filtro de usuario
+                    if(targetUser !== 'todos' && s.u !== targetUser) return;
+
+                    tAll+=s.t; if(s.d.startsWith(today)) tDay+=s.t;
+                    let dateStr = new Date(s.d).toLocaleString().toLowerCase(), clientStr = (s.cl || '').toLowerCase(), idStr = (s.id || '').toString(), prodMatch = s.items.some(it => it.n.toLowerCase().includes(term));
+                    
+                    if(term === '' || dateStr.includes(term) || clientStr.includes(term) || idStr.includes(term) || prodMatch) {
+                        let realIdx = db.sales.length - 1 - i;
+                        let itemsHtml = s.items.map(it => `<tr><td>${it.qty}x ${it.n}</td><td style="text-align:right">$${System.fmt(it.p*it.qty)}</td></tr>`).join('');
+                        
+                        // BOTÓN DE EDICIÓN (Lápiz)
+                        let editBtn = (user.r === 'admin') ? `<button class="btn-sm bg-accent" onclick="Stats.edit(${realIdx})">✏️</button>` : '';
+                        let delBtn = (user.r === 'admin') ? `<button class="btn-sm bg-danger" onclick="Stats.delete(${realIdx})" style="float:right;">🗑️</button>` : '';
+                        let printBtn = `<button class="btn-sm bg-info" onclick="Stats.reprint(${realIdx})">🖨️</button>`;
+                        
+                        list.innerHTML += `<div class="hist-item"><div class="hist-header" onclick="Stats.toggle(${i})"><div><b>#${s.id} - ${new Date(s.d).toLocaleString()}</b><br><span style="font-size:0.8rem; opacity:0.7;">${s.cl} (${s.u})</span></div><b style="color:var(--primary)">$${System.fmt(s.t)}</b></div><div id="hist-det-${i}" class="hist-details"><table>${itemsHtml}</table>${printBtn} ${editBtn} ${delBtn}</div></div>`;
+                    }
+                });
+                document.getElementById('st-day').innerText='$'+System.fmt(tDay); document.getElementById('st-all').innerText='$'+System.fmt(tAll);
+            },
+            toggle: (i) => { let el = document.getElementById('hist-det-'+i); el.style.display = el.style.display === 'block' ? 'none' : 'block'; },
+            reprint: (i) => { let s = db.sales[i]; Venta.printTicket(s, s.t, 0, "0.00"); },
+            delete: (i) => { if(confirm("¿Eliminar esta factura permanentemente?")) { db.sales.splice(i,1); System.save(); Stats.render(); } },
+            printReport: () => {
+                let b=document.getElementById('tk-r-body'); b.innerHTML=''; let t=0; document.getElementById('tk-r-date').innerText = new Date().toLocaleString();
+                db.sales.forEach(s => { t+=s.t; b.innerHTML+=`<tr><td>${s.id}</td><td>${new Date(s.d).toLocaleTimeString()}</td><td>${System.fmt(s.t)}</td></tr>`; });
+                document.getElementById('tk-r-total').innerText = System.fmt(t);
+                let tk=document.getElementById('print-report'); tk.style.display='block'; window.print(); setTimeout(()=>{ tk.style.display='none'; },1000);
+            },
+            edit: (i) => { editSaleIdx = i; let sale = db.sales[i]; editCart = JSON.parse(JSON.stringify(sale.items)); document.getElementById('edit-id').innerText = sale.id; Stats.renderEditList(); document.getElementById('modal-edit-sale').style.display='flex'; },
+            renderEditList: () => { let b = document.getElementById('edit-list'); b.innerHTML=''; let t=0; editCart.forEach((it, i) => { t+=it.p*it.qty; b.innerHTML += `<tr><td><input type="number" class="qty-input" value="${it.qty}" onchange="Stats.updateEditQty(${i}, this.value)"></td><td>${it.n}</td><td>$${System.fmt(it.p*it.qty)}</td><td><button class="btn-sm bg-danger" onclick="Stats.removeItem(${i})">X</button></td></tr>`; }); document.getElementById('edit-total').innerText = '$'+System.fmt(t); },
+            updateEditQty: (i, val) => { let n = parseInt(val); if(n && n > 0) editCart[i].qty = n; Stats.renderEditList(); },
+            removeItem: (i) => { let item = editCart[i]; if(db.inv[item.idx]) db.inv[item.idx].q += item.qty; editCart.splice(i, 1); Stats.renderEditList(); },
+            searchForEdit: (t) => { let d=document.getElementById('edit-results'); d.innerHTML=''; if(!t){d.style.display='none';return;} db.inv.forEach((p,i)=>{ if(p.n.toLowerCase().includes(t.toLowerCase())){ d.innerHTML+=`<div style="padding:8px; border-bottom:1px solid #eee; cursor:pointer;" onclick="Stats.addItem(${i})"><b>${p.n}</b></div>`; } }); d.style.display='block'; },
+            addItem: (i) => { if(db.inv[i]) { db.inv[i].q--; let ex = editCart.find(it => it.idx === i); if(ex) ex.qty++; else editCart.push({...db.inv[i], idx:i, qty:1}); } Stats.renderEditList(); document.getElementById('edit-search').value=''; document.getElementById('edit-results').style.display='none'; },
+            saveEdit: () => { let t = editCart.reduce((a, it) => a + (it.p * it.qty), 0); db.sales[editSaleIdx].items = editCart; db.sales[editSaleIdx].t = t; System.save(); Stats.render(); Inv.render(); UI.closeModal('modal-edit-sale'); alert("Actualizado"); }
+        };
+
+        const Taller={
+            addPhoto: (input) => {
+                if (input.files) {
+                    Array.from(input.files).forEach(file => {
+                        let r = new FileReader();
+                        r.onload = e => { tempPhotos.push(e.target.result); Taller.renderTemp(); };
+                        r.readAsDataURL(file);
+                    });
+                }
+            },
+            renderTemp: () => {
+                let div = document.getElementById('t-photo-container'); div.innerHTML='';
+                tempPhotos.forEach((img, i) => { div.innerHTML+=`<div class="photo-thumb"><img src="${img}"><button class="photo-del" onclick="Taller.delTemp(${i})">x</button></div>`; });
+            },
+            delTemp: (i) => { tempPhotos.splice(i,1); Taller.renderTemp(); },
+            save:()=>{ 
+                let cl=document.getElementById('t-client').value, md=document.getElementById('t-mod').value; if(!cl) return alert("Datos?"); 
+                if(editTallerIdx===null) { db.rep.unshift({id:Date.now().toString().slice(-4),cl,md,fa:document.getElementById('t-fall').value,pr:document.getElementById('t-pre').value,imgs:[...tempPhotos]}); alert("Guardado"); }
+                else { db.rep[editTallerIdx] = {id:db.rep[editTallerIdx].id, cl, md, fa:document.getElementById('t-fall').value, pr:document.getElementById('t-pre').value, imgs: [...tempPhotos] }; alert("Actualizado"); }
+                System.save(); Taller.render(); Taller.cancel();
+            },
+            edit: (i) => {
+                let r = db.rep[i]; editTallerIdx = i; document.getElementById('t-client').value = r.cl; document.getElementById('t-mod').value = r.md; document.getElementById('t-fall').value = r.fa; document.getElementById('t-pre').value = r.pr;
+                document.getElementById('t-title').innerText = "Editar Orden #" + r.id; document.getElementById('btn-t-save').innerText = "Actualizar"; document.getElementById('btn-t-save').className = "btn bg-success"; document.getElementById('btn-t-cancel').style.display = 'inline-block';
+                tempPhotos = r.imgs ? [...r.imgs] : (r.img ? [r.img] : []); Taller.renderTemp();
+            },
+            cancel: () => {
+                editTallerIdx = null; tempPhotos=[]; Taller.renderTemp(); document.getElementById('t-client').value=''; document.getElementById('t-mod').value=''; document.getElementById('t-fall').value=''; document.getElementById('t-pre').value='';
+                document.getElementById('t-title').innerText = "Ingreso Taller"; document.getElementById('btn-t-save').innerText = "Guardar Orden"; document.getElementById('btn-t-save').className = "btn bg-primary"; document.getElementById('btn-t-cancel').style.display = 'none';
+            },
+            del: (i) => { if(confirm("¿Eliminar?")) { db.rep.splice(i,1); System.save(); Taller.render(); } },
+            render:()=>{ 
+                let d=document.getElementById('rep-list'); d.innerHTML=''; 
+                db.rep.forEach((r,i)=>d.innerHTML+=`<div class="card" style="border-left:5px solid var(--btn-orange)"><div style="display:flex;justify-content:space-between"><b>#${r.id} ${r.md}</b><small>${r.cl}</small></div><div class="photo-gallery">${(r.imgs||[r.img]).filter(x=>x).map(x=>`<div class="photo-thumb"><img src="${x}"></div>`).join('')}</div><br><button class="btn-sm bg-primary" onclick="Taller.print(${i})">Ticket</button><button class="btn-sm bg-info" onclick="AdminTools.check('taller_edit', ${i})">✏️</button><button class="btn-sm bg-danger" onclick="AdminTools.check('taller_del', ${i})">X</button></div>`); 
+            },
+            print:(i)=>{ let r=db.rep[i]; if(db.cfg.logo) document.getElementById('tk-t-logo').src=db.cfg.logo; document.getElementById('tk-t-nom').innerText=db.cfg.nom; document.getElementById('tk-t-id').innerText=r.id; document.getElementById('tk-t-cl').innerText=r.cl; document.getElementById('tk-t-eq').innerText=r.md; document.getElementById('tk-t-fa').innerText=r.fa; document.getElementById('tk-t-pr').innerText=System.fmt(parseFloat(r.pr)); let tk=document.getElementById('print-taller'); tk.style.display='block'; window.print(); setTimeout(()=>{ tk.style.display='none'; },1000); }
+        };
+
+        const Inv={
+            save:()=>{ let n=document.getElementById('i-nom').value, p=document.getElementById('i-pre').value, q=document.getElementById('i-stk').value; if(!n) return alert("Faltan datos"); if(editInvIdx === null) { db.inv.push({n,p:parseFloat(p),q:parseInt(q)}); } else { db.inv[editInvIdx] = {n,p:parseFloat(p),q:parseInt(q)}; Inv.cancel(); } System.save(); Inv.render(); document.getElementById('i-nom').value=''; document.getElementById('i-pre').value=''; document.getElementById('i-stk').value=''; },
+            edit: (i) => { let x = db.inv[i]; editInvIdx = i; document.getElementById('i-nom').value = x.n; document.getElementById('i-pre').value = x.p; document.getElementById('i-stk').value = x.q; document.getElementById('btn-inv-save').innerText = "Actualizar"; document.getElementById('btn-inv-save').className = "btn bg-success"; document.getElementById('btn-inv-cancel').style.display = 'inline-block'; },
+            cancel: () => { editInvIdx = null; document.getElementById('i-nom').value=''; document.getElementById('i-pre').value=''; document.getElementById('i-stk').value=''; document.getElementById('btn-inv-save').innerText = "Agregar"; document.getElementById('btn-inv-save').className = "btn bg-primary"; document.getElementById('btn-inv-cancel').style.display = 'none'; },
+            render:()=>{ 
+                let d=document.getElementById('inv-list'); d.innerHTML=''; 
+                let readOnly = user.r !== 'admin' && !user.perms.inv;
+                document.getElementById('inv-creation-panel').style.display = readOnly ? 'none' : 'block';
+                db.inv.forEach((p,i)=>{ 
+                    let btns = readOnly ? '' : `<div style="display:flex;gap:5px"><button class="btn-sm bg-dark" onclick="db.inv[${i}].q++; System.save(); Inv.render()">+</button><button class="btn-sm bg-dark" onclick="db.inv[${i}].q--; System.save(); Inv.render()">-</button><button class="btn-sm bg-info" onclick="Inv.edit(${i})">✏️</button><button class="btn-sm bg-danger" onclick="db.inv.splice(${i},1);System.save();Inv.render()">X</button></div>`;
+                    d.innerHTML+=`<div class="card" style="padding:15px; border-left: 5px solid var(--btn-blue); display:flex; justify-content:space-between; align-items:center;"><span><b>${p.n}</b><br>$${System.fmt(p.p)} (Stock: ${p.q})</span> ${btns}</div>`; 
+                }); 
+            }
+        };
+
+        const Cfg={
+            render:()=>{ 
+                document.getElementById('c-nom').value=db.cfg.nom; document.getElementById('c-rnc').value=db.cfg.rnc; document.getElementById('c-tel').value=db.cfg.tel; 
+                document.getElementById('c-pin').value = db.cfg.masterPin || '0000';
+                if(db.cfg.logo) { document.getElementById('cfg-logo-prev').src=db.cfg.logo; document.getElementById('cfg-logo-prev').style.display='block'; } 
+            },
+            enableEdit:()=>{ document.getElementById('field-company').disabled=false; document.getElementById('btn-unlock-co').style.display='none'; },
+            disableEdit:()=>{ document.getElementById('field-company').disabled=true; document.getElementById('btn-unlock-co').style.display='block'; },
+            logo:(i)=>{ let r=new FileReader(); r.onload=e=>{ document.getElementById('cfg-logo-prev').src=e.target.result; document.getElementById('cfg-logo-prev').style.display='block'; db.cfg.logo=e.target.result; }; r.readAsDataURL(i.files[0]); },
+            delLogo:()=>{ db.cfg.logo=''; document.getElementById('cfg-logo-prev').style.display='none'; System.save(); Cfg.render(); },
+            save:()=>{ db.cfg.nom=document.getElementById('c-nom').value; db.cfg.rnc=document.getElementById('c-rnc').value; db.cfg.tel=document.getElementById('c-tel').value; db.cfg.masterPin=document.getElementById('c-pin').value; System.save(); alert("Guardado"); UI.updateHeader(); },
+            backupPro:()=>{ let m=document.getElementById('modal-bk'); m.style.display='flex'; let b=document.getElementById('bk-bar'); b.style.width='0%'; let p=0; let t=setInterval(()=>{ p+=10; b.style.width=p+'%'; if(p>=100){ clearInterval(t); setTimeout(()=>{ m.style.display='none'; Cfg.down(); },500); } },50); },
+            down: async ()=>{ const s=JSON.stringify(db); const n=`Backup_${new Date().toISOString().slice(0,10)}.json`; if(window.showSaveFilePicker) { try{ const h=await showSaveFilePicker({suggestedName:n}); const w=await h.createWritable(); await w.write(s); await w.close(); return; }catch(e){} } let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([s],{type:'application/json'})); a.download=n; a.click(); },
+            restore:()=>{ let f=document.getElementById('bk-file').files[0]; if(f){ let r=new FileReader(); r.onload=e=>{ db=JSON.parse(e.target.result); System.save(); location.reload(); }; r.readAsText(f); } }
+        };
+
+        window.onload = System.init;
+    </script>
+</body>
+</html>
